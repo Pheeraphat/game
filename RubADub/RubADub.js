@@ -922,6 +922,7 @@ class RubADubCookie {
         gameLibrary.cookie.deleteValue(sectionName, "isClearingBlocks");
         gameLibrary.cookie.deleteValue(sectionName, "clearingBlocksFactor");
         gameLibrary.cookie.deleteValue(sectionName, "blockMoveLength");
+        gameLibrary.cookie.deleteValue(sectionName, "maxBlockMoveLength");
         gameLibrary.cookie.deleteSection(sectionName);
 
 
@@ -991,6 +992,7 @@ class RubADubCookie {
                         rubADubLibrary.level.isClearingBlocks = gameLibrary.cookie.loadValue(sectionName, "isClearingBlocks", false);
                         rubADubLibrary.level.clearingBlocksFactor = gameLibrary.cookie.loadValue(sectionName, "clearingBlocksFactor", 0);
                         rubADubLibrary.level.blockMoveLength = gameLibrary.cookie.loadValue(sectionName, "blockMoveLength", 0);
+                        rubADubLibrary.level.maxBlockMoveLength = gameLibrary.cookie.loadValue(sectionName, "maxBlockMoveLength", 0);
 
                         sectionName = "rubADubLibrary.level.duck";
                         found = gameLibrary.cookie.loadSection(sectionName);
@@ -1090,6 +1092,7 @@ class RubADubCookie {
         gameLibrary.cookie.saveValue(sectionName, "isClearingBlocks", rubADubLibrary.level.isClearingBlocks);
         gameLibrary.cookie.saveValue(sectionName, "clearingBlocksFactor", rubADubLibrary.level.clearingBlocksFactor);
         gameLibrary.cookie.saveValue(sectionName, "blockMoveLength", rubADubLibrary.level.blockMoveLength);
+        gameLibrary.cookie.saveValue(sectionName, "maxBlockMoveLength", rubADubLibrary.level.maxBlockMoveLength);
 
         sectionName = "rubADubLibrary.level.duck";
         gameLibrary.cookie.saveSection(sectionName);

@@ -1155,13 +1155,14 @@ class RubADubCookie {
             this.save();
         }
 
-        // level
-        rubADubLibrary.initLevelImage();
+        rubADubLibrary.isJustStarted = false;
 
-        // info
+        // level
         if (rubADubLibrary.infoType == RubADubLibrary.INFO_TYPE_FINISHED) {
             rubADubLibrary.infoType = RubADubLibrary.INFO_TYPE_NONE;
-            rubADubLibrary.level.currentLevel = 0;
+            rubADubLibrary.level.load(0);
+        } else {
+            rubADubLibrary.initLevelImage();
         }
 
         // load duck model

@@ -1073,43 +1073,60 @@ class RubADubCookie {
     }
 
     load() {
-        gameLibrary.cookie.isConsoleLogVisibled = rubADubLibrary.isDebug;
-
-        if (gameLibrary.cookie.isConsoleLogVisibled) {
+        if (rubADubLibrary.isDebug) {
             console.log("\nload cookie...");
         }
 
-        let duckModelArrayIndex = RubADubLibrary.MODEL_MOM;
-        let found = gameLibrary.cookie.loadSection(gameLibrary.cookie.key);
+        gameLibrary.cookie.isConsoleLogVisibled = false;
+        let isAllSectionsFound = true;
+        let sectionNameArray = [gameLibrary.cookie.key,
+                                "rubADubLibrary",
+                                "rubADubLibrary.levelBlink",
+                                "rubADubLibrary.level",
+                                "rubADubLibrary.level.duck",
+                                "rubADubLibrary.level.followingDuckling",
+                                "gameLibrary.particle"];
 
-        if (found) {
-            let sectionName = "rubADubLibrary";
-            found = gameLibrary.cookie.loadSection(sectionName);
+        for (let i = 0; i < sectionNameArray.length && isAllSectionsFound; i++) {
+            isAllSectionsFound = gameLibrary.cookie.loadSection(sectionNameArray[i]);
+        }
 
-            if (found) {
-                rubADubLibrary.isNewGame = gameLibrary.cookie.loadValue(sectionName, "isNewGame", false);
-                rubADubLibrary.isGameOver = gameLibrary.cookie.loadValue(sectionName, "isGameOver", false);
-                rubADubLibrary.isGameFinished = gameLibrary.cookie.loadValue(sectionName, "isGameFinished", false);
-                rubADubLibrary.isGamePaused = gameLibrary.cookie.loadValue(sectionName, "isGamePaused", false);
-                rubADubLibrary.isTryAgain = gameLibrary.cookie.loadValue(sectionName, "isTryAgain", false);
-                rubADubLibrary.isContinued = gameLibrary.cookie.loadValue(sectionName, "isContinued", false);
-                rubADubLibrary.buttonContinueImageIndex = gameLibrary.cookie.loadValue(sectionName, "buttonContinueImageIndex", false);
-                rubADubLibrary.infoType = gameLibrary.cookie.loadValue(sectionName, "infoType", false);
+        if (isAllSectionsFound) {
+            gameLibrary.cookie.isConsoleLogVisibled = rubADubLibrary.isDebug;
 
-                sectionName = "rubADubLibrary.levelBlink";
-                found = gameLibrary.cookie.loadSection(sectionName);
+            for (let i = 0; i < sectionNameArray.length; i++) {
+                let sectionName = sectionNameArray[i];
+                gameLibrary.cookie.loadSection(sectionName);
 
-                if (found) {
-                    rubADubLibrary.levelBlink.interval = gameLibrary.cookie.loadValue(sectionName, "interval", 0);
-                    rubADubLibrary.levelBlink.duration = gameLibrary.cookie.loadValue(sectionName, "duration", 0);
-                    rubADubLibrary.levelBlink.elapsedTime = gameLibrary.cookie.loadValue(sectionName, "elapsedTime", 0);
-                    rubADubLibrary.levelBlink.isBlinking = gameLibrary.cookie.loadValue(sectionName, "isBlinking", false);
-                    rubADubLibrary.levelBlink.isVisibled = gameLibrary.cookie.loadValue(sectionName, "isVisibled", true);
+                switch (i) {
+                    case 0:
+                        break;
 
-                    sectionName = "rubADubLibrary.level";
-                    found = gameLibrary.cookie.loadSection(sectionName);
+                    case 1:
+                        rubADubLibrary.isJustStarted = false;
+                        rubADubLibrary.isNewGame = gameLibrary.cookie.loadValue(sectionName, "isNewGame", false);
+                        rubADubLibrary.isGameOver = gameLibrary.cookie.loadValue(sectionName, "isGameOver", false);
+                        rubADubLibrary.isGameFinished = gameLibrary.cookie.loadValue(sectionName, "isGameFinished", false);
+                        rubADubLibrary.isGamePaused = gameLibrary.cookie.loadValue(sectionName, "isGamePaused", false);
+                        rubADubLibrary.isTryAgain = gameLibrary.cookie.loadValue(sectionName, "isTryAgain", false);
+                        rubADubLibrary.isContinued = gameLibrary.cookie.loadValue(sectionName, "isContinued", false);
+                        rubADubLibrary.buttonContinueImageIndex = gameLibrary.cookie.loadValue(sectionName, "buttonContinueImageIndex", false);
+                        rubADubLibrary.infoType = gameLibrary.cookie.loadValue(sectionName, "infoType", false);
 
-                    if (found) {
+                        if (rubADubLibrary.infoType == RubADubLibrary.INFO_TYPE_FINISHED) {
+                            rubADubLibrary.infoType = RubADubLibrary.INFO_TYPE_NONE;
+                        }
+                        break;
+
+                    case 2:
+                        rubADubLibrary.levelBlink.interval = gameLibrary.cookie.loadValue(sectionName, "interval", 0);
+                        rubADubLibrary.levelBlink.duration = gameLibrary.cookie.loadValue(sectionName, "duration", 0);
+                        rubADubLibrary.levelBlink.elapsedTime = gameLibrary.cookie.loadValue(sectionName, "elapsedTime", 0);
+                        rubADubLibrary.levelBlink.isBlinking = gameLibrary.cookie.loadValue(sectionName, "isBlinking", false);
+                        rubADubLibrary.levelBlink.isVisibled = gameLibrary.cookie.loadValue(sectionName, "isVisibled", true);
+                        break;
+
+                    case 3:
                         rubADubLibrary.level.currentLevel = gameLibrary.cookie.loadValue(sectionName, "currentLevel", 0);
                         rubADubLibrary.level.isLoadFirstLevel = gameLibrary.cookie.loadValue(sectionName, "isLoadFirstLevel", false);
                         rubADubLibrary.level.isClearingBlocks = gameLibrary.cookie.loadValue(sectionName, "isClearingBlocks", false);
@@ -1117,70 +1134,47 @@ class RubADubCookie {
                         rubADubLibrary.level.blockMoveLength = gameLibrary.cookie.loadValue(sectionName, "blockMoveLength", 0);
                         rubADubLibrary.level.maxBlockMoveLength = gameLibrary.cookie.loadValue(sectionName, "maxBlockMoveLength", 0);
 
-                        sectionName = "rubADubLibrary.level.duck";
-                        found = gameLibrary.cookie.loadSection(sectionName);
+                        rubADubLibrary.initLevelImage();
+                        break;
 
-                        if (found) {
-                            duckModelArrayIndex = gameLibrary.cookie.loadValue(sectionName, "modelArrayIndex", RubADubLibrary.TEXTURE_MOM);
-                            rubADubLibrary.level.duck.position = gameLibrary.cookie.loadValue(sectionName, "position", gameLibrary.vector.create());
-                            rubADubLibrary.level.duck.angle = gameLibrary.cookie.loadValue(sectionName, "angle", gameLibrary.vector.create());
-                            rubADubLibrary.level.duck.isFrontFlipping = gameLibrary.cookie.loadValue(sectionName, "isFrontFlipping", false);
-                            rubADubLibrary.level.duck.isJumping = gameLibrary.cookie.loadValue(sectionName, "isJumping", false);
-                            rubADubLibrary.level.duck.jumpVelocity = gameLibrary.cookie.loadValue(sectionName, "jumpVelocity", 0);
-                            rubADubLibrary.level.duck.jumpAirTime = gameLibrary.cookie.loadValue(sectionName, "jumpAirTime", 0);
+                    case 4:
+                        let modelArrayIndex = gameLibrary.cookie.loadValue(sectionName, "modelArrayIndex", RubADubLibrary.TEXTURE_MOM);
+                        rubADubLibrary.level.duck.position = gameLibrary.cookie.loadValue(sectionName, "position", gameLibrary.vector.create());
+                        rubADubLibrary.level.duck.angle = gameLibrary.cookie.loadValue(sectionName, "angle", gameLibrary.vector.create());
+                        rubADubLibrary.level.duck.isFrontFlipping = gameLibrary.cookie.loadValue(sectionName, "isFrontFlipping", false);
+                        rubADubLibrary.level.duck.isJumping = gameLibrary.cookie.loadValue(sectionName, "isJumping", false);
+                        rubADubLibrary.level.duck.jumpVelocity = gameLibrary.cookie.loadValue(sectionName, "jumpVelocity", 0);
+                        rubADubLibrary.level.duck.jumpAirTime = gameLibrary.cookie.loadValue(sectionName, "jumpAirTime", 0);
 
-                            sectionName = "rubADubLibrary.level.followingDuckling";
-                            found = gameLibrary.cookie.loadSection(sectionName);
-
-                            if (found) {
-                                rubADubLibrary.level.followingDuckling.total = gameLibrary.cookie.loadValue(sectionName, "total", 0);
-                                rubADubLibrary.level.followingDuckling.counter = gameLibrary.cookie.loadValue(sectionName, "counter", 0);
-                                rubADubLibrary.level.followingDuckling.isVisibledArray = gameLibrary.cookie.loadValue(sectionName, "isVisibledArray", []);
-                                rubADubLibrary.level.followingDuckling.momActionArray = gameLibrary.cookie.loadValue(sectionName, "momActionArray", []);
-
-                                sectionName = "gameLibrary.particle";
-                                found = gameLibrary.cookie.loadSection(sectionName);
-
-                                if (found) {
-                                    gameLibrary.particle.elementArray = gameLibrary.cookie.loadValue(sectionName, "elementArray", []);
-                                }
+                        if (rubADubLibrary.level.duck.modelArrayIndex != modelArrayIndex) {
+                            if (modelArrayIndex == RubADubLibrary.MODEL_MOM) {
+                                rubADubLibrary.level.duck.changeModel(RubADubLibrary.MODEL_MOM, RubADubLibrary.TEXTURE_MOM);
+                            } else {
+                                rubADubLibrary.level.duck.changeModel(RubADubLibrary.MODEL_DAD, RubADubLibrary.TEXTURE_DAD);
                             }
                         }
-                    }
+                        break;
+
+                    case 5:
+                        rubADubLibrary.level.followingDuckling.total = gameLibrary.cookie.loadValue(sectionName, "total", 0);
+                        rubADubLibrary.level.followingDuckling.counter = gameLibrary.cookie.loadValue(sectionName, "counter", 0);
+                        rubADubLibrary.level.followingDuckling.isVisibledArray = gameLibrary.cookie.loadValue(sectionName, "isVisibledArray", []);
+                        rubADubLibrary.level.followingDuckling.momActionArray = gameLibrary.cookie.loadValue(sectionName, "momActionArray", []);
+                        break;
+
+                    case 6:
+                        gameLibrary.particle.elementArray = gameLibrary.cookie.loadValue(sectionName, "elementArray", []);
+
+                        for (let element of gameLibrary.particle.elementArray) {
+                            element.centerVector = createVector(...element.centerVector.values);
+                            element.accelerationVector = createVector(...element.accelerationVector.values);
+                            element.velocityVector = createVector(...element.velocityVector.values);
+                        }
+                        break;
                 }
             }
-        }
-
-        if (!found) {
-            this.save();
-        }
-
-        rubADubLibrary.isJustStarted = false;
-
-        // level
-        if (rubADubLibrary.infoType == RubADubLibrary.INFO_TYPE_FINISHED) {
-            rubADubLibrary.infoType = RubADubLibrary.INFO_TYPE_NONE;
-            rubADubLibrary.level.load(0);
         } else {
-            rubADubLibrary.initLevelImage();
-        }
-
-        // load duck model
-        let duck = rubADubLibrary.level.duck;
-
-        if (duck.modelArrayIndex != duckModelArrayIndex) {
-            if (duckModelArrayIndex == RubADubLibrary.MODEL_MOM) {
-                duck.changeModel(RubADubLibrary.MODEL_MOM, RubADubLibrary.TEXTURE_MOM);
-            } else {
-                duck.changeModel(RubADubLibrary.MODEL_DAD, RubADubLibrary.TEXTURE_DAD);
-            }
-        }
-
-        // soap bubble
-        for (let element of gameLibrary.particle.elementArray) {
-            element.centerVector = createVector(...element.centerVector.values);
-            element.accelerationVector = createVector(...element.accelerationVector.values);
-            element.velocityVector = createVector(...element.velocityVector.values);
+            this.save();
         }
     }
 

@@ -99,60 +99,48 @@ var rubADubLibrary = null;
 ////////////////////////////////////////////////////////////
 class RubADubLibrary {
     // image
-    static get IMAGE_SLASH()              {return  0;}
-    static get IMAGE_DIGIT_0()            {return  1;}
-    static get IMAGE_DIGIT_1()            {return  2;}
-    static get IMAGE_DIGIT_2()            {return  3;}
-    static get IMAGE_DIGIT_3()            {return  4;}
-    static get IMAGE_DIGIT_4()            {return  5;}
-    static get IMAGE_DIGIT_5()            {return  6;}
-    static get IMAGE_DIGIT_6()            {return  7;}
-    static get IMAGE_DIGIT_7()            {return  8;}
-    static get IMAGE_DIGIT_8()            {return  9;}
-    static get IMAGE_DIGIT_9()            {return 10;}
-    static get IMAGE_COLON()              {return 11;}
+    static get IMAGE_BUTTON()             {return  0;}
 
-    static get IMAGE_NEW_GAME_0()         {return 12;}
-    static get IMAGE_NEW_GAME_1()         {return 13;}
+    static get IMAGE_PAUSE_0()            {return  1;}
+    static get IMAGE_PAUSE_1()            {return  2;}
 
-    static get IMAGE_TRY_AGAIN_0()        {return 14;}
-    static get IMAGE_TRY_AGAIN_1()        {return 15;}
+    static get IMAGE_ENTER_FULLSCREEN_0() {return  3;}
+    static get IMAGE_ENTER_FULLSCREEN_1() {return  4;}
 
-    static get IMAGE_CONTINUE_0()         {return 16;}
-    static get IMAGE_CONTINUE_1()         {return 17;}
+    static get IMAGE_EXIT_FULLSCREEN_0()  {return  5;}
+    static get IMAGE_EXIT_FULLSCREEN_1()  {return  6;}
 
-    static get IMAGE_PAUSE_0()            {return 18;}
-    static get IMAGE_PAUSE_1()            {return 19;}
+    static get IMAGE_SPLASH_SCREEN()      {return  7;}
 
-    static get IMAGE_ENTER_FULLSCREEN_0() {return 20;}
-    static get IMAGE_ENTER_FULLSCREEN_1() {return 21;}
+    static get IMAGE_BACKGROUND_LAYER_0() {return  8;}
+    static get IMAGE_BACKGROUND_LAYER_1() {return  9;}
+    static get IMAGE_BACKGROUND_LAYER_2() {return 10;}
 
-    static get IMAGE_EXIT_FULLSCREEN_0()  {return 22;}
-    static get IMAGE_EXIT_FULLSCREEN_1()  {return 23;}
+    // texture
+    static get TEXTURE_WATER()            {return 11;}
+    static get TEXTURE_MOSAIC_TILE()      {return 12;}
+    static get TEXTURE_SOAP_BUBBLE()      {return 13;}
 
-    static get IMAGE_LEVEL()              {return 24;}
+    static get TEXTURE_BLOCK()            {return 14;}
+    static get TEXTURE_SPIKE()            {return 15;}
+
+    static get TEXTURE_MOM()              {return 16;}
+    static get TEXTURE_DAD()              {return 17;}
+    static get TEXTURE_DUCKLING()         {return 18;}
+
+    // init image
+    static get IMAGE_NEW_GAME_0()         {return 19;}
+    static get IMAGE_NEW_GAME_1()         {return 20;}
+
+    static get IMAGE_TRY_AGAIN_0()        {return 21;}
+    static get IMAGE_TRY_AGAIN_1()        {return 22;}
+
+    static get IMAGE_CONTINUE_0()         {return 23;}
+    static get IMAGE_CONTINUE_1()         {return 24;}
 
     static get IMAGE_INFO_FINISHED()      {return 25;}
     static get IMAGE_INFO_GAME_OVER()     {return 26;}
     static get IMAGE_INFO_PAUSED()        {return 27;}
-
-    static get IMAGE_SPLASH_SCREEN()      {return 28;}
-
-    static get IMAGE_BACKGROUND_LAYER_0() {return 29;}
-    static get IMAGE_BACKGROUND_LAYER_1() {return 30;}
-    static get IMAGE_BACKGROUND_LAYER_2() {return 31;}
-
-    // texture
-    static get TEXTURE_WATER()            {return 32;}
-    static get TEXTURE_MOSAIC_TILE()      {return 33;}
-    static get TEXTURE_SOAP_BUBBLE()      {return 34;}
-
-    static get TEXTURE_BLOCK()            {return 35;}
-    static get TEXTURE_SPIKE()            {return 36;}
-
-    static get TEXTURE_MOM()              {return 37;}
-    static get TEXTURE_DAD()              {return 38;}
-    static get TEXTURE_DUCKLING()         {return 39;}
 
     // model
     static get MODEL_MOM()                {return  0;}
@@ -206,11 +194,8 @@ class RubADubLibrary {
         // blink
         this.levelBlink = new RubADubBlink(500, 3000);
 
-        // hud
+        // info
         this.infoType = RubADubLibrary.INFO_TYPE_NONE;
-        this.pixelsBetweenWords = 0;
-        this.spacesBetweenDigits = 0;
-        this.levelScaledSize = new GameSize();
         this.infoScaledRectArray = new Array(RubADubLibrary.NUMBER_OF_INFO_TYPES).fill(new GameRect());
 
         // object
@@ -249,6 +234,9 @@ class RubADubLibrary {
     }
 
     init() {
+        this.initButton();
+        this.initInfo();
+
         ambientLight(255);
         textureMode(NORMAL);
         textureWrap(REPEAT);
@@ -262,6 +250,109 @@ class RubADubLibrary {
 
         this.newGame();
         this.resize();
+    }
+
+    initButton() {
+        let textHeight = int(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_BUTTON].height * 0.4);
+        let graphics = createGraphics(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_BUTTON].width, gameLibrary.gameImageArray[RubADubLibrary.IMAGE_BUTTON].height);
+
+        graphics.pixelDensity(1);
+        graphics.scale(1);
+
+        let x = graphics.width * 0.5;
+        let y = graphics.height * 0.5;
+
+        for (let n = 0; n < 3; n++) {
+            for (let type = 0; type < 2; type++) {
+                let imageArrayIndex = RubADubLibrary.IMAGE_NEW_GAME_0 + (n * 2) + type;
+
+                graphics.push();
+                graphics.clear();
+
+                if (type == 0) {
+                    graphics.tint(128);
+                }
+
+                graphics.image(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_BUTTON].image, 0, 0);
+                graphics.noTint();
+
+                graphics.textFont(gameLibrary.font);
+                graphics.textSize(textHeight);
+                graphics.noStroke();
+                graphics.drawingContext.miterLimit = 1;
+                graphics.fill("Black");
+                graphics.textAlign(CENTER, CENTER);
+
+                switch (imageArrayIndex) {
+                    case RubADubLibrary.IMAGE_NEW_GAME_0:
+                    case RubADubLibrary.IMAGE_NEW_GAME_1:
+                        graphics.text("New Game", x, y);
+                        break;
+
+                    case RubADubLibrary.IMAGE_TRY_AGAIN_0:
+                    case RubADubLibrary.IMAGE_TRY_AGAIN_1:
+                        graphics.text("Try Again", x, y);
+                        break;
+
+                    case RubADubLibrary.IMAGE_CONTINUE_0:
+                    case RubADubLibrary.IMAGE_CONTINUE_1:
+                        graphics.text("Continue", x, y);
+                        break;
+
+                }
+
+                let buttonImage = graphics.get();
+                gameLibrary.gameImageArray[imageArrayIndex] = new GameImage(buttonImage, graphics.width, graphics.height, null, 0x0000);
+                graphics.pop();
+            }
+        }
+
+        graphics.remove();
+        graphics = null;
+    }
+
+    initInfo() {
+        let textHeight = 36;
+        let textStroke = 6;
+        let graphics = createGraphics(256, textHeight + (textStroke * 2));
+
+        graphics.pixelDensity(1);
+        graphics.scale(1);
+        graphics.textFont(gameLibrary.font);
+        graphics.textSize(textHeight);
+        graphics.strokeWeight(textStroke);
+        graphics.stroke(0);
+        graphics.drawingContext.miterLimit = 1;
+        graphics.fill("White");
+        graphics.textAlign(CENTER, CENTER);
+
+        let x = graphics.width * 0.5;
+        let y = graphics.height * 0.5;
+
+        for (let i = 0; i < this.infoScaledRectArray.length; i++) {
+            graphics.clear();
+
+            switch (i) {
+                case RubADubLibrary.INFO_TYPE_FINISHED:
+                    graphics.text("Finished", x, y);
+                    break;
+
+                case RubADubLibrary.INFO_TYPE_GAME_OVER:
+                    graphics.text("Game Over", x, y);
+                    break;
+
+                case RubADubLibrary.INFO_TYPE_PAUSED:
+                    graphics.text("Paused", x, y);
+                    break;
+            }
+
+            let imageArrayIndex = RubADubLibrary.IMAGE_INFO_FINISHED + i;
+            let infoImage = graphics.get();
+            gameLibrary.gameImageArray[imageArrayIndex] = new GameImage(infoImage, graphics.width, graphics.height, null, 0x0000);
+        }
+
+        graphics.remove();
+        graphics = null;
     }
 
     isMotionFrozen() {
@@ -382,16 +473,41 @@ class RubADubLibrary {
         if (this.level.numberOfLevels > 1) {
             this.levelBlink.update();
 
+            let textHeight = this.infoScaledRectArray[RubADubLibrary.INFO_TYPE_FINISHED].height * 0.35;
+            let textStroke = textHeight * 0.35;
+
             if (this.levelBlink.isVisibled && (rubADubLibrary.isGamePaused || rubADubLibrary.isContinued || rubADubLibrary.isTryAgain || gameLibrary.gameMode != RubADubLibrary.GAME_MODE_MENU || this.infoType == RubADubLibrary.INFO_TYPE_FINISHED)) {
-                let levelString = str(this.level.currentLevel + 1) + "/" + str(this.level.numberOfLevels);
-                let levelStringSize = gameLibrary.number.getPixelSize(levelString, RubADubLibrary.IMAGE_DIGIT_0, this.spacesBetweenDigits);
-                let totalWidth = this.levelScaledSize.width + this.pixelsBetweenWords + levelStringSize.width;
-                let x = (gameLibrary.displayWidth - totalWidth) * 0.5;
-                image(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_LEVEL].image, x, y, this.levelScaledSize.width, this.levelScaledSize.height);
-                gameLibrary.number.render(x + this.levelScaledSize.width + this.pixelsBetweenWords, y, levelString, RubADubLibrary.IMAGE_DIGIT_0, this.spacesBetweenDigits);
+                let levelText = "Level " + str(this.level.currentLevel + 1) + "/" + str(this.level.numberOfLevels);
+
+                push();
+                textFont(gameLibrary.font);
+                textSize(textHeight);
+
+                let graphics = createGraphics(textWidth(levelText) + textStroke, textHeight + textStroke);
+
+                graphics.pixelDensity(1);
+                graphics.scale(1);
+                graphics.clear();
+                graphics.textFont(gameLibrary.font);
+                graphics.textSize(textHeight);
+                graphics.strokeWeight(textStroke);
+                graphics.stroke(0);
+                graphics.drawingContext.miterLimit = 1;
+                graphics.fill("White");
+                graphics.textAlign(CENTER, TOP);
+                graphics.text(levelText, graphics.width * 0.5, textStroke);
+
+                noStroke();
+                texture(graphics);
+                translate(gameLibrary.displayCenterPoint.x, y + (graphics.height * 0.5));
+                plane(graphics.width, graphics.height);
+
+                graphics.remove();
+                graphics = null;
+                pop();
             }
 
-            y += this.levelScaledSize.height + gameLibrary.hudGap;
+            y += textHeight + textStroke + gameLibrary.hudGap;
         }
 
         // info
@@ -410,42 +526,38 @@ class RubADubLibrary {
     }
 
     resize() {
-        // button
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_NEW_GAME_0].width);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_NEW_GAME_0].height);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].x = int((gameLibrary.displayWidth - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].width) * 0.5);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].y = gameLibrary.displayHeight - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height;
+        if (gameLibrary.gameImageArray[RubADubLibrary.IMAGE_NEW_GAME_0] != null) {
+            // button
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_NEW_GAME_0].width);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_NEW_GAME_0].height);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].x = int((gameLibrary.displayWidth - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].width) * 0.5);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].y = gameLibrary.displayHeight - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height;
 
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_CONTINUE_0].width);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_CONTINUE_0].height);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].x = int((gameLibrary.displayWidth - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].width) * 0.5);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].y = gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].y - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].height;
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_CONTINUE_0].width);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_CONTINUE_0].height);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].x = int((gameLibrary.displayWidth - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].width) * 0.5);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].y = gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].y - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].height;
 
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_PAUSE_0].width);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_PAUSE_0].height);
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].x = gameLibrary.hudGap;
-        gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].y = gameLibrary.displayHeight - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].height;
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_PAUSE_0].width);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_PAUSE_0].height);
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].x = gameLibrary.hudGap;
+            gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].y = gameLibrary.displayHeight - gameLibrary.hudGap - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].height;
 
-        gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_PAUSE].width = -(gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].width + gameLibrary.hudGap);
-        gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_CONTINUE].height = gameLibrary.buttonFullscreenOffsetPoint.y - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].y;
-        gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_NEW_GAME].height = gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_CONTINUE].height + gameLibrary.hudGap + gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height;
+            gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_PAUSE].width = -(gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_PAUSE].width + gameLibrary.hudGap);
+            gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_CONTINUE].height = gameLibrary.buttonFullscreenOffsetPoint.y - gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_CONTINUE].y;
+            gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_NEW_GAME].height = gameLibrary.buttonOffsetSizeArray[RubADubLibrary.BUTTON_CONTINUE].height + gameLibrary.hudGap + gameLibrary.buttonRectArray[RubADubLibrary.BUTTON_NEW_GAME].height;
 
-        // level
-        this.pixelsBetweenWords = gameLibrary.scale(RubADubLibrary.PIXELS_BETWEEN_WORDS * gameLibrary.imageFileScale);
-        this.spacesBetweenDigits = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_DIGIT_0].width * -0.3);
-        this.levelScaledSize.width = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_LEVEL].width);
-        this.levelScaledSize.height = gameLibrary.scale(gameLibrary.gameImageArray[RubADubLibrary.IMAGE_LEVEL].height);
+            // info
+            for (let i = 0; i < this.infoScaledRectArray.length; i++) {
+                let imageArrayIndex = RubADubLibrary.IMAGE_INFO_FINISHED + i;
+                this.infoScaledRectArray[i].width = gameLibrary.scale(gameLibrary.gameImageArray[imageArrayIndex].width);
+                this.infoScaledRectArray[i].height = gameLibrary.scale(gameLibrary.gameImageArray[imageArrayIndex].height);
+                this.infoScaledRectArray[i].x = (gameLibrary.displayWidth - this.infoScaledRectArray[i].width) * 0.5;
+                this.infoScaledRectArray[i].y = 0;
+            }
 
-        // info
-        for (let i = 0; i < this.infoScaledRectArray.length; i++) {
-            let imageArrayIndex = RubADubLibrary.IMAGE_INFO_FINISHED + i;
-            this.infoScaledRectArray[i].width = gameLibrary.scale(gameLibrary.gameImageArray[imageArrayIndex].width);
-            this.infoScaledRectArray[i].height = gameLibrary.scale(gameLibrary.gameImageArray[imageArrayIndex].height);
-            this.infoScaledRectArray[i].x = (gameLibrary.displayWidth - this.infoScaledRectArray[i].width) * 0.5;
-            this.infoScaledRectArray[i].y = 0;
+            this.background.resize();
         }
-
-        this.background.resize();
     }
 }
 
@@ -2234,27 +2346,7 @@ GameLibrary.prototype.onKeyReleased = function(keyCode) {
 
 GameLibrary.prototype.onLoad = function() {
     // image
-    this.addImageFilename(RubADubLibrary.IMAGE_SLASH,              "Slash");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_0,            "Digit0");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_1,            "Digit1");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_2,            "Digit2");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_3,            "Digit3");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_4,            "Digit4");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_5,            "Digit5");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_6,            "Digit6");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_7,            "Digit7");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_8,            "Digit8");
-    this.addImageFilename(RubADubLibrary.IMAGE_DIGIT_9,            "Digit9");
-    this.addImageFilename(RubADubLibrary.IMAGE_COLON,              "Colon");
-
-    this.addImageFilename(RubADubLibrary.IMAGE_NEW_GAME_0,         "NewGame0");
-    this.addImageFilename(RubADubLibrary.IMAGE_NEW_GAME_1,         "NewGame1");
-
-    this.addImageFilename(RubADubLibrary.IMAGE_TRY_AGAIN_0,        "TryAgain0");
-    this.addImageFilename(RubADubLibrary.IMAGE_TRY_AGAIN_1,        "TryAgain1");
-
-    this.addImageFilename(RubADubLibrary.IMAGE_CONTINUE_0,         "Continue0");
-    this.addImageFilename(RubADubLibrary.IMAGE_CONTINUE_1,         "Continue1");
+    this.addImageFilename(RubADubLibrary.IMAGE_BUTTON,             "Button");
 
     this.addImageFilename(RubADubLibrary.IMAGE_PAUSE_0,            "Pause0");
     this.addImageFilename(RubADubLibrary.IMAGE_PAUSE_1,            "Pause1");
@@ -2264,12 +2356,6 @@ GameLibrary.prototype.onLoad = function() {
 
     this.addImageFilename(RubADubLibrary.IMAGE_EXIT_FULLSCREEN_0,  "ExitFullscreen0");
     this.addImageFilename(RubADubLibrary.IMAGE_EXIT_FULLSCREEN_1,  "ExitFullscreen1");
-
-    this.addImageFilename(RubADubLibrary.IMAGE_LEVEL,              "Level");
-
-    this.addImageFilename(RubADubLibrary.IMAGE_INFO_FINISHED,      "Finished");
-    this.addImageFilename(RubADubLibrary.IMAGE_INFO_GAME_OVER,     "GameOver");
-    this.addImageFilename(RubADubLibrary.IMAGE_INFO_PAUSED,        "Paused");
 
     this.addImageFilename(RubADubLibrary.IMAGE_SPLASH_SCREEN,      "SplashScreen");
     this.splashScreen.add(RubADubLibrary.IMAGE_SPLASH_SCREEN);
@@ -2319,7 +2405,7 @@ GameLibrary.prototype.onLoad = function() {
     this.addSoundFilename(RubADubLibrary.SOUND_FINISHED,           "Finished");
     this.addSoundFilename(RubADubLibrary.SOUND_GAME_OVER,          "GameOver");
 
-//    this.fontInit("EraserRegular.ttf");
+    this.fontInit("Atalon.otf");
     this.useDefaultFrameRate();
     this.isWebGLEnabled = true;
     this.camera.isEnabled = false;
